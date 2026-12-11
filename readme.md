@@ -192,7 +192,9 @@ with sensible defaults, so that a repository only declares its triggers. It
 pushes "ghcr.io/&lt;owner&gt;/&lt;repository&gt;" and, unless
 "alternate-registry" is set to an empty string, "docker.io" as well. Tags
 default to the version of a "prepare-release-event" or the branch or tag name
-plus "latest" ("devcontainer" for a "Dockerfile.devcontainer"). The cache is
+plus "latest" ("devcontainer" for a "Dockerfile.devcontainer"). Only stable
+versions (like "1.2.3") and the main branch get "latest", release candidates
+(like "1.2.3-4") and other branches are only tagged by their name. The cache is
 never used for scheduled runs. Afterwards an "image-built" repository dispatch
 is sent to the repository:
 <!--deDE:
@@ -203,7 +205,10 @@ is sent to the repository:
     "alternate-registry" nicht auf eine leere Zeichenkette gesetzt ist,
     zusätzlich nach "docker.io" hoch. Tags sind standardmäßig die Version
     eines "prepare-release-event" oder der Branch- bzw. Tag-Name plus
-    "latest" ("devcontainer" für ein "Dockerfile.devcontainer"). Für geplante
+    "latest" ("devcontainer" für ein "Dockerfile.devcontainer"). Nur stabile
+    Versionen (wie "1.2.3") und der Haupt-Branch erhalten "latest",
+    Release-Kandidaten (wie "1.2.3-4") und andere Branches werden nur mit
+    ihrem Namen getaggt. Für geplante
     Läufe wird der Cache nie verwendet. Danach wird ein "image-built"
     Repository-Dispatch an das Repository gesendet:
 -->
@@ -215,7 +220,10 @@ is sent to the repository:
     "alternate-registry" est une chaîne vide, aussi vers "docker.io". Les
     tags sont par défaut la version d'un "prepare-release-event" ou le nom de
     la branche ou du tag plus "latest" ("devcontainer" pour un
-    "Dockerfile.devcontainer"). Le cache n'est jamais utilisé pour les
+    "Dockerfile.devcontainer"). Seules les versions stables (comme "1.2.3")
+    et la branche principale reçoivent "latest", les versions candidates
+    (comme "1.2.3-4") et les autres branches ne sont taguées que par leur
+    nom. Le cache n'est jamais utilisé pour les
     exécutions planifiées. Ensuite, un repository dispatch "image-built" est
     envoyé au dépôt:
 -->

@@ -69,17 +69,37 @@ jobs:
     steps:
       # NOTE: The target tag names a single image to use (e.g. for testing),
       # so only the first of multiple given tags is taken.
+      # NOTE: Only stable versions (e.g. "1.2.3" or "v1.2.3") and the main
+      # branch are tagged as "latest". Release candidates (e.g. "1.2.3-4") and
+      # other branches are only tagged by their own name.
       - name: Determine image tags.
         id: tags
         env:
-          TAGS: ${{ inputs.tags || inputs.dockerfile-path == 'Dockerfile.devcontainer' && 'devcontainer' || format('{0} latest', github.event.client_payload.version || github.head_ref || github.ref_name) }}
-          TARGET_TAG: ${{ inputs.tags || inputs.dockerfile-path == 'Dockerfile.devcontainer' && 'devcontainer' || 'latest' }}
+          GIVEN_TAGS: ${{ inputs.tags }}
+          IS_DEVCONTAINER: ${{ inputs.dockerfile-path == 'Dockerfile.devcontainer' }}
+          REFERENCE: ${{ github.event.client_payload.version || github.head_ref || github.ref_name }}
         run: |
-          read -r target_tag _ <<< "$TARGET_TAG" || true
+          if [[ "$GIVEN_TAGS" != '' ]]; then
+            tags="$GIVEN_TAGS"
+            read -r target_tag _ <<< "$tags" || true
+          elif [[ "$IS_DEVCONTAINER" == true ]]; then
+            tags=devcontainer
+            target_tag=devcontainer
+          elif [[
+            "$REFERENCE" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ||
+            "$REFERENCE" == main ||
+            "$REFERENCE" == master
+          ]]; then
+            tags="$REFERENCE latest"
+            target_tag=latest
+          else
+            tags="$REFERENCE"
+            target_tag="$REFERENCE"
+          fi
           if [[ "$target_tag" == main || "$target_tag" == master ]]; then
             target_tag=latest
           fi
-          echo "tags=$TAGS" >> "$GITHUB_OUTPUT"
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
           echo "target_tag=$target_tag" >> "$GITHUB_OUTPUT"
 
   main:
